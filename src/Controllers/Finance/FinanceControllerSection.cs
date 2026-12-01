@@ -177,6 +177,29 @@ namespace Sufficit.Client.Controllers.Finance
         }
 
         /// <summary>
+        ///     Reviewed correction of the date of statement rows (legacy service debits and transfers, both legs).
+        ///     With <paramref name="preview"/> nothing is written and the result lists what would move.
+        /// </summary>
+        public Task<FinancePostingRedateResult?> RedatePostings(
+            FinancePostingRedateRequest request,
+            bool preview,
+            CancellationToken cancellationToken = default)
+        {
+            if (request == null)
+                throw new ArgumentNullException(nameof(request));
+
+            // Fill once on the caller's request, so a resend after an indeterminate response replays.
+            if (!preview && request.OperationId == Guid.Empty) request.OperationId = Guid.NewGuid();
+            var uri = new Uri($"{Controller}/corrections/redate?preview={(preview ? "true" : "false")}", UriKind.Relative);
+            var message = new HttpRequestMessage(HttpMethod.Post, uri)
+            {
+                Content = JsonContent.Create(request, options: _json)
+            };
+
+            return Request<FinancePostingRedateResult>(message, cancellationToken);
+        }
+
+        /// <summary>
         ///     Reverts a financial transfer. Both records are kept so the audit trail survives,
         ///     which is what separates it from the legacy cancel that deleted them.
         /// </summary>
