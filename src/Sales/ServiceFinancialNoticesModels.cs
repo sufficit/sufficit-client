@@ -17,6 +17,10 @@ namespace Sufficit.Client.Sales
         public ServiceFinancialNoticeView? Notice { get; set; }
         public ServiceFinancialNoticeView? RechargeNotice { get; set; }
         public string? ExtraCreditLine { get; set; }
+        /// <summary>Current validity amount and reason when it differs from the service value (e.g. "Vigência atual: R$ 0,00 · cobrança pausada desde 10/11").</summary>
+        public string? CurrentCycleLine { get; set; }
+        /// <summary>Hover text of <see cref="CurrentCycleLine"/>: validity dates and the recorded reason.</summary>
+        public string? CurrentCycleDetail { get; set; }
         public bool Unavailable { get; set; }
     }
 }
