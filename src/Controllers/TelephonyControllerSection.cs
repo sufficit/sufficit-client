@@ -46,7 +46,6 @@ namespace Sufficit.Client.Controllers
             DIDTest = new TelephonyDIDTestControllerSection(cb);
             Queue = new TelephonyQueueControllerSection(cb);
             Routes = new TelephonyRoutesControllerSection(cb);
-            Trunk = new TelephonyTrunkControllerSection(cb);
             VoiceMail = new TelephonyVoiceMailControllerSection(cb);
             WebRTC = new TelephonyWebRTCControllerSection(cb);
 
@@ -117,7 +116,6 @@ namespace Sufficit.Client.Controllers
         public TelephonyDIDTestControllerSection DIDTest { get; }
         public TelephonyQueueControllerSection Queue { get; }
         public TelephonyRoutesControllerSection Routes { get; }
-        public TelephonyTrunkControllerSection Trunk { get; }
         public TelephonyVoiceMailControllerSection VoiceMail { get; }
         public TelephonyWebRTCControllerSection WebRTC { get; }
 
