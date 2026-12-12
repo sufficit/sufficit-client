@@ -37,6 +37,17 @@ namespace Sufficit.Client.Controllers.Finance
             message.Headers.TryAddWithoutValidation("Idempotency-Key", idempotencyKey);
 
             using var response = await SendAsync(message, cancellationToken).ConfigureAwait(false);
+            if (response.StatusCode == System.Net.HttpStatusCode.Conflict)
+            {
+                // Preserve the machine-readable billing code before EnsureSuccess extracts only the message.
+#if NET5_0_OR_GREATER
+                var content = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+#else
+                var content = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+#endif
+                if (BankSlipDirectBillingException.FromConflict(content) is { } blocked)
+                    throw blocked;
+            }
             await response.EnsureSuccess(cancellationToken).ConfigureAwait(false);
             if (response.StatusCode == System.Net.HttpStatusCode.NoContent)
                 return null;
