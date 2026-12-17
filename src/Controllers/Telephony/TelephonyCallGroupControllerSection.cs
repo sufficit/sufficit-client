@@ -42,6 +42,14 @@ namespace Sufficit.Client.Controllers.Telephony
             return RequestMany<CallGroup>(message, cancellationToken)!;
         }
 
+        /// <summary>Complete PDF pickup guide, or null if this customer has no active extensions.</summary>
+        public Task<byte[]?> GetMapPdf(Guid contextId, CancellationToken cancellationToken)
+        {
+            if (contextId == Guid.Empty) throw new ArgumentException("A customer is required.", nameof(contextId));
+            var uri = new Uri($"{Controller}{Prefix}/map?contextid={contextId:D}", UriKind.Relative);
+            return RequestBytes(new HttpRequestMessage(HttpMethod.Get, uri), cancellationToken);
+        }
+
         public Task AddOrUpdate(CallGroup item, CancellationToken cancellationToken)
         {
             _logger.LogTrace("callgroup add or update: {?}", item.ToJsonOrError());
