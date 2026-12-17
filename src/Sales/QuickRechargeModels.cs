@@ -28,6 +28,8 @@ namespace Sufficit.Client.Sales
         public Guid CustomerId { get; set; }
         public decimal Amount { get; set; }
         public Guid OperationId { get; set; }
+        /// <summary>Contrato aprovado na consulta para pagamento exclusivo com o saldo do próprio cliente.</summary>
+        public Guid? OwnBalanceContractId { get; set; }
     }
 
     public sealed class QuickRechargeResult

@@ -50,6 +50,25 @@ public sealed class OperationalActivitySourceRequestTests
         Assert.Empty(handler.Bodies);
     }
 
+    [Fact]
+    public async Task VoiceTotalsUseAuthenticatedContextWithoutSendingContactDetails()
+    {
+        var context = Guid.NewGuid();
+        using var handler = new CaptureHandler();
+        using var http = new HttpClient(handler) { BaseAddress = new Uri("https://activities.example") };
+        var client = new OperationalActivitiesControllerSection(new AuthenticatedControllerBase(
+            new StaticTokenProvider("fixture-token"), http, new JsonSerializerOptions(JsonSerializerDefaults.Web), NullLogger.Instance));
+        await Assert.ThrowsAsync<ArgumentException>(() => client.Voice(Guid.Empty, default));
+        Assert.Null(handler.Path);
+        var report = await client.Voice(context, default);
+        Assert.Equal(10, report!.Conversations);
+        Assert.Equal(4, report.Leads);
+        Assert.Equal(2, report.ChatRequests);
+        Assert.Equal($"/Operations/Activities/Voice?contextId={context:D}", handler.Path);
+        Assert.Equal("Bearer fixture-token", handler.Authorization);
+        Assert.Empty(handler.Bodies);
+    }
+
     private sealed class CaptureHandler : HttpMessageHandler
     {
         public List<string> Bodies { get; } = [];
@@ -57,7 +76,14 @@ public sealed class OperationalActivitySourceRequestTests
         public string? Authorization { get; private set; }
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
         {
-            Path = request.RequestUri!.AbsolutePath; Authorization = request.Headers.Authorization?.ToString();
+            Path = request.RequestUri!.PathAndQuery; Authorization = request.Headers.Authorization?.ToString();
+            if (request.Method == HttpMethod.Get)
+            {
+                Assert.Null(request.Content);
+                return new HttpResponseMessage(HttpStatusCode.OK) {
+                    Content = new StringContent("{\"conversations\":10,\"leads\":4,\"chatRequests\":2}", System.Text.Encoding.UTF8, "application/json")
+                };
+            }
             Bodies.Add(await request.Content!.ReadAsStringAsync(token));
             return new HttpResponseMessage(HttpStatusCode.OK)
             {

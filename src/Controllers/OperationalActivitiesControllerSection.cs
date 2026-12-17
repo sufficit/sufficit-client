@@ -17,6 +17,21 @@ namespace Sufficit.Client.Controllers
         private const string Endpoint = "/Operations/Activities";
         public OperationalActivitiesControllerSection(IAuthenticatedControllerBase cb) : base(cb) { _json = cb.Json; }
 
+        public sealed class VoiceCounts
+        {
+            public int Conversations { get; set; }
+            public int Leads { get; set; }
+            public int ChatRequests { get; set; }
+        }
+
+        /// <summary>Thirty-day web voice activity for an enabled CRM context. No visitor identifiers.</summary>
+        public Task<VoiceCounts?> Voice(Guid contextId, CancellationToken token)
+        {
+            if (contextId == Guid.Empty) throw new ArgumentException("An explicit context is required.");
+            var uri = new Uri($"{Endpoint}/Voice?contextId={contextId:D}", UriKind.Relative);
+            return Request<VoiceCounts>(new HttpRequestMessage(HttpMethod.Get, uri), token);
+        }
+
         /// <summary>Creates or updates one revision using a stable command identifier.</summary>
         public Task<OperationalActivityHistory?> Apply(ActivityTransitionRequest command, CancellationToken token)
         {
