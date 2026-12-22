@@ -36,6 +36,7 @@ namespace Sufficit.Client.Controllers
             ChromeExtension = new TelephonyChromeExtensionControllerSection(cb);
             EndPoint = new TelephonyEndPointControllerSection(cb);
             EventsPanel = new TelephonyEventsPanelControllerSection(cb);
+            Fail2Ban = new TelephonyFail2BanControllerSection(cb);
             Interconnection = new TelephonyInterconnectionControllerSection(cb);
             IVR = new TelephonyIVRControllerSection(cb); 
             CallForward = new TelephonyCallForwardControllerSection(cb);
@@ -105,6 +106,8 @@ namespace Sufficit.Client.Controllers
         public TelephonyDIDControllerSection DID { get; }
         public TelephonyEndPointControllerSection EndPoint { get; }
         public TelephonyEventsPanelControllerSection EventsPanel { get; }
+        /// <summary>Single-address SIP operations and persistent voice exceptions.</summary>
+        public TelephonyFail2BanControllerSection Fail2Ban { get; }
         public TelephonyInterconnectionControllerSection Interconnection { get; }
         public TelephonyIVRControllerSection IVR { get; }
         public TelephonyCallForwardControllerSection CallForward { get; }

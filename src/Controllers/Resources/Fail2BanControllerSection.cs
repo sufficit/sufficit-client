@@ -38,6 +38,17 @@ namespace Sufficit.Client.Controllers.Resources
             return RequestMany<Fail2BanBlockedAddress>(message, cancellationToken);
         }
 
+        public async Task<Fail2BanOverview> Overview(Fail2BanBlockedAddressSearchParameters parameters, CancellationToken cancellationToken = default)
+        {
+            var uri = new Uri($"{Controller}{Prefix}/overview", UriKind.Relative);
+            using var message = new HttpRequestMessage(HttpMethod.Post, uri)
+            {
+                Content = JsonContent.Create(parameters, null, _json)
+            };
+            return await Request<Fail2BanOverview>(message, cancellationToken)
+                ?? throw new System.Text.Json.JsonException("Missing Fail2Ban overview.");
+        }
+
         public Task<Fail2BanUnbanResult?> Unban(Fail2BanUnbanRequest request, CancellationToken cancellationToken = default)
         {
             var uri = new Uri($"{Controller}{Prefix}/unban", UriKind.Relative);
