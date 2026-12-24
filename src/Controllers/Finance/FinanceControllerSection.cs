@@ -47,6 +47,13 @@ namespace Sufficit.Client.Controllers.Finance
             return RequestStruct<decimal>(new HttpRequestMessage(HttpMethod.Get, uri), cancellationToken);
         }
 
+        /// <summary>Months waiting for balance. Without a customer reads every one with something pending (management only).</summary>
+        public Task<IEnumerable<PendingBalance>> GetPending(Guid? contextId = null, CancellationToken cancellationToken = default)
+        {
+            var query = contextId is Guid id ? $"?contextId={id:D}" : string.Empty;
+            return RequestMany<PendingBalance>(new HttpRequestMessage(HttpMethod.Get, new Uri($"{Controller}/pending{query}", UriKind.Relative)), cancellationToken);
+        }
+
         public Task<IEnumerable<Record>> SearchRecords(
             RecordSearchParameters parameters,
             CancellationToken cancellationToken = default)

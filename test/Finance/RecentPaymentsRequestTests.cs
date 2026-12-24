@@ -47,15 +47,30 @@ public sealed class RecentPaymentsRequestTests
         finally { CultureInfo.CurrentCulture = previousCulture; }
     }
 
+    [Theory]
+    [InlineData(null, "")]
+    [InlineData("20000000-0000-0000-0000-000000000002", "?contextId=20000000-0000-0000-0000-000000000002")]
+    public async Task PendingBalanceReadsOneCustomerOrEveryOne(string? context, string query)
+    {
+        using var handler = new CaptureHandler { Body = "[{\"contextId\":\"20000000-0000-0000-0000-000000000002\",\"amount\":150,\"months\":3,\"since\":\"2026-10-01T00:00:00\"}]" };
+        using var http = new HttpClient(handler) { BaseAddress = new Uri("https://receipts.example") };
+        var controller = new FinanceControllerSection(new AuthenticatedControllerBase(
+            new StaticTokenProvider("fixture-token"), http, new JsonSerializerOptions(JsonSerializerDefaults.Web), NullLogger.Instance));
+        var row = Assert.Single(await controller.GetPending(context is null ? null : Guid.Parse(context)));
+        Assert.Equal("/finance/pending" + query, handler.Uri!.PathAndQuery);
+        Assert.Equal((150m, 3, new DateTime(2026, 10, 1)), (row.Amount, row.Months, row.Since));
+    }
+
     private sealed class CaptureHandler : HttpMessageHandler
     {
         public Uri? Uri { get; private set; }
+        public string Body { get; init; } = "{\"items\":[],\"count\":0,\"totalCount\":528,\"totalValue\":123456.78}";
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
         {
             Uri = request.RequestUri;
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent("{\"items\":[],\"count\":0,\"totalCount\":528,\"totalValue\":123456.78}", System.Text.Encoding.UTF8, "application/json")
+                Content = new StringContent(Body, System.Text.Encoding.UTF8, "application/json")
             });
         }
     }
